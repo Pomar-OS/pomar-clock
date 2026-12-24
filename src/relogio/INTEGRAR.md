@@ -44,9 +44,9 @@ antiga do dbus; VM 22/22).
 widget de mesa seguir a mesma lista, ler antes `~/.local/share/pomar/relogio/cidades.json` (mesmo formato:
 lista de `{"nome", "fuso"}`).
 
-## 3. Dock e Colheita (fora desta pasta; não editei)
+## 3. Dock e Apps (fora desta pasta; não editei)
 
-No Mac o Relógio não fica na Dock. Proposta: só na Colheita, `macos/launchpad.py`, lista `PRIMEIRA`:
+No Mac o Relógio não fica na Dock. Proposta: só nos Apps, `macos/launchpad.py`, lista `PRIMEIRA`:
 `'macbook-relogio.desktop'` depois de `'macbook-calculadora.desktop'`. A Central de Controle/barra poderia abrir
 `macbook-relogio --alarmes` num item "Alarmes" (opcional).
 
