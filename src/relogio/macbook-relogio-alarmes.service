@@ -1,0 +1,16 @@
+# Alarmes do Relógio (macbook-relogio-alarmes): dorme até o próximo alarme; toca e notifica com Adiar/Parar.
+[Unit]
+Description=Alarmes do Relógio
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+ExecStart=/usr/local/bin/macbook-relogio-alarmes
+Restart=on-failure
+RestartSec=10
+Nice=5
+IOSchedulingClass=idle
+MemoryMax=80M
+
+[Install]
+WantedBy=plasma-workspace.target

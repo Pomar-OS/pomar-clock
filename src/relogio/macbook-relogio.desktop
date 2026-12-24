@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Relógio
+Name[en]=Clock
+GenericName=Relógio
+Comment=Relógio mundial, alarmes, cronômetro e timer
+Exec=macbook-relogio
+Icon=macbook-relogio
+Terminal=false
+Categories=Utility;Clock;Qt;
+Keywords=relógio;clock;alarme;despertador;cronômetro;timer;fuso;horário;mundial;
+StartupWMClass=macbook-relogio
+StartupNotify=true
+Actions=alarmes;cronometro;timer;
+
+[Desktop Action alarmes]
+Name=Alarmes
+Exec=macbook-relogio --alarmes
+
+[Desktop Action cronometro]
+Name=Cronômetro
+Exec=macbook-relogio --cronometro
+
+[Desktop Action timer]
+Name=Timer
+Exec=macbook-relogio --timer
