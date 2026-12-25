@@ -19,6 +19,11 @@ import time as _time
 import unicodedata
 import uuid
 import wave
+
+try:
+    import som as _som                # comum/som.py: toques do Relógio da marca ativa (Ajustes ▸ Som)
+except ImportError:
+    _som = None
 from datetime import datetime, timedelta, timezone
 
 __version__ = '1.0'
@@ -207,7 +212,8 @@ def gravar_cidades(lista):
 
 
 # ---------------------------------------------------------------- alarmes
-def novo_alarme(hora=7, minuto=0, rotulo='Alarme', dias=None, som='Sinos', adiar=True):
+def novo_alarme(hora=7, minuto=0, rotulo='Alarme', dias=None, som=None, adiar=True):
+    som = som or som_padrao()
     return {'id': uuid.uuid4().hex[:10], 'hora': int(hora), 'minuto': int(minuto), 'rotulo': rotulo,
             'dias': sorted(set(dias or [])), 'som': som, 'adiar': bool(adiar), 'ligado': True, 'adiado_ate': None}
 
@@ -477,7 +483,38 @@ SONS = {
     'Brisa': [(0.00, 659.3), (0.30, 784.0), (0.60, 987.8), (0.90, 1174.7)],
     'Aurora': [(0.00, 523.3), (0.25, 659.3), (0.50, 784.0), (0.75, 1046.5), (1.00, 1318.5)],
 }
-SOM_SISTEMA = '/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga'
+SOM_SISTEMA = next((f for f in ('/usr/local/share/sounds/pomar/stereo/alarm-clock-elapsed.oga',
+                                 '/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga')
+                    if os.path.exists(f)), '/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga')
+
+
+def sons_marca():
+    """{nome visível: arquivo} dos toques da marca ativa (marca/<pacote>/sons/alarmes), na ordem da marca.
+    Os nomes dos sons próprios acima (SONS) têm preferência."""
+    if _som is None or os.environ.get('POMAR_RELOGIO_SEM_MARCA'):
+        return {}
+    r = {}
+    try:
+        for a in _som.alarmes():
+            f = _som.arquivo('alarme:' + a['id'])
+            if f and a['nome'] not in SONS:
+                r[a['nome']] = str(f)
+    except (OSError, KeyError, TypeError):
+        return {}
+    return r
+
+
+def som_padrao():
+    """Toque dos alarmes novos: o padrão da marca (como o Radar do macOS), ou Sinos."""
+    if _som is not None and not os.environ.get('POMAR_RELOGIO_SEM_MARCA'):
+        try:
+            p = _som.alarme_padrao()
+            for a in _som.alarmes():
+                if a['id'] == p and a['nome'] in sons_marca():
+                    return a['nome']
+        except (OSError, KeyError, TypeError):
+            pass
+    return 'Sinos'
 
 
 def dir_sons():
@@ -491,7 +528,7 @@ def dir_sons():
 
 
 def nomes_sons():
-    n = list(SONS)
+    n = list(sons_marca()) + list(SONS)
     if os.path.isfile(SOM_SISTEMA):
         n.append('Sistema')
     return n
@@ -527,6 +564,10 @@ def arquivo_som(nome):
     """Caminho do som (gera o WAV se faltar). 'Sistema' = o alarme do tema de sons freedesktop."""
     if nome == 'Sistema' and os.path.isfile(SOM_SISTEMA):
         return SOM_SISTEMA
+    if nome not in SONS:
+        m = sons_marca()
+        if nome in m:
+            return m[nome]
     nome = nome if nome in SONS else 'Sinos'
     c = os.path.join(dir_sons(), nome.lower() + '.wav')
     if not os.path.isfile(c):

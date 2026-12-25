@@ -82,7 +82,7 @@ class Alarmes(QObject):
         return seg
 
     def tocar(self, a, tipo):
-        toque = Toque(D.arquivo_som(a.get('som', 'Sinos')), pai=self)
+        toque = Toque(D.arquivo_som(a.get('som') or D.som_padrao()), pai=self)
         toque.iniciar()
         if tipo == 'timer':
             titulo, corpo, acoes = 'Timer', a.get('rotulo') or 'O timer terminou.', ['parar', 'Parar']

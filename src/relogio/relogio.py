@@ -577,7 +577,7 @@ class EditorAlarme(QDialog):
         v.addWidget(QLabel('Som'))
         self.som = QComboBox()
         self.som.addItems(D.nomes_sons())
-        self.som.setCurrentText(self.a.get('som', 'Sinos'))
+        self.som.setCurrentText(self.a.get('som') or D.som_padrao())
         self.som.activated.connect(lambda *_: self.tocar(self.som.currentText()))
         v.addWidget(self.som)
         self.adiar = QCheckBox('Adiar (9 min)')
